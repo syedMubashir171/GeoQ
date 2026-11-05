@@ -84,12 +84,14 @@ def channel_names() -> None:
     from moabb.paradigms import LeftRightImagery
 
     paradigm = LeftRightImagery(fmin=8.0, fmax=30.0, tmin=0.5, tmax=2.5, resample=250.0)
+    dataset = moabb_datasets.Lee2019_MI()
     before = snapshot()
-    epochs, _, _ = paradigm.get_data(
-        dataset=moabb_datasets.Lee2019_MI(), subjects=[1], return_epochs=True
-    )
+    epochs, _, _ = paradigm.get_data(dataset=dataset, subjects=[1], return_epochs=True)
     names = list(epochs.ch_names)
-    signal = epochs.get_data()
+    #  MNE epochs are in volts. MOABB's array output, which
+    #  lee2019_prepare.py saved, is multiplied by the dataset's unit factor
+    #  (1e6, microvolts). OAS is scale-equivariant, so only the units differ.
+    signal = epochs.get_data() * getattr(dataset, "unit_factor", 1e6)
     del epochs
     freed = delete_new(before)
     print(f"Subject 1 read for channel names; freed {freed:.2f} GB")
@@ -97,6 +99,11 @@ def channel_names() -> None:
     with np.load(DATA / "subject_01.npz") as archive:
         stored = archive["covariances"]
     full = Covariances(estimator="oas").fit_transform(signal)
+    ratio = (
+        np.trace(stored, axis1=1, axis2=2).mean()
+        / np.trace(full, axis1=1, axis2=2).mean()
+    )
+    print(f"Scale ratio stored / recomputed: {ratio:.4g} (1 expected)")
     mismatch = np.linalg.norm(full - stored) / np.linalg.norm(stored)
     print(f"Recomputed vs stored covariances, relative difference {mismatch:.2e}")
     if mismatch > 1e-4:
