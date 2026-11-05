@@ -32,10 +32,16 @@ Usage (repository root, Drive mounted)
     !python scripts/lee2019_experiment.py controls
     !python scripts/lee2019_experiment.py summary
 
+An optional second argument selects the montage: all62 (default) or
+motor20, the authors' 20 sensorimotor channels (see lee2019_montage.py):
+
+    !python scripts/lee2019_experiment.py core motor20
+
 Outputs (paper2 results folder)
 -------------------------------
 lee2019_runs.csv    one row per model, seed and held-out subject
 lee2019_tests.csv   paired tests over the 54 subjects
+(lee2019_motor20_runs.csv and lee2019_motor20_tests.csv for motor20)
 """
 
 from __future__ import annotations
@@ -45,6 +51,7 @@ import time
 from pathlib import Path
 
 STAGE = sys.argv[1] if len(sys.argv) > 1 else "core"
+MONTAGE = sys.argv[2] if len(sys.argv) > 2 else "all62"
 sys.argv = sys.argv[:1]
 
 import numpy as np  # noqa: E402
@@ -54,6 +61,7 @@ from sklearn.preprocessing import LabelEncoder  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts.lee2019_montage import MONTAGES, channel_index, select  # noqa: E402
 from scripts.readout_control import ProductReadoutReuploading, paired  # noqa: E402
 from scripts.seeds_stats import CACHE, LAYERS, RESULTS, holm, models  # noqa: E402
 from scripts.standard_baselines import logistic, tune_logistic  # noqa: E402
@@ -61,6 +69,10 @@ from scripts.standard_baselines import logistic, tune_logistic  # noqa: E402
 from geoq.features.tangent_space import TangentSpace  # noqa: E402
 
 DATA = Path(CACHE) / "lee2019"
+#: The 62-channel files keep their original names, so earlier runs resume.
+TAG = "" if MONTAGE == "all62" else f"_{MONTAGE}"
+RUNS = RESULTS / f"lee2019{TAG}_runs.csv"
+TESTS = RESULTS / f"lee2019{TAG}_tests.csv"
 N_QUBITS = 8
 N_FOLDS = 6
 SEEDS = (0, 1, 2)
@@ -89,7 +101,7 @@ def load():
             labels.append(archive["labels"])
             subjects.append(np.full(len(archive["labels"]), int(path.stem[-2:])))
     return (
-        np.concatenate(covariances),
+        select(np.concatenate(covariances), channel_index(DATA, MONTAGE)),
         LabelEncoder().fit_transform(np.concatenate(labels)),
         np.concatenate(subjects),
     )
@@ -109,7 +121,7 @@ def build(name: str, n_features: int, seed: int):
 
 def run(stage: str) -> None:
     """Fit every model of the stage on every fold, resuming at fold level."""
-    output = RESULTS / "lee2019_runs.csv"
+    output = RUNS
     records = pd.read_csv(output).to_dict("records") if output.exists() else []
     done = {(r["model"], r["seed"], r["fold"]) for r in records}
 
@@ -118,7 +130,7 @@ def run(stage: str) -> None:
     fold_index = np.array([folds[s] for s in subjects])
     n_features = covariances.shape[1] * (covariances.shape[1] + 1) // 2
     print(
-        f"Lee2019_MI: {len(labels)} trials, {len(folds)} subjects, "
+        f"Lee2019_MI ({MONTAGE}): {len(labels)} trials, {len(folds)} subjects, "
         f"{covariances.shape[1]} channels, {N_FOLDS} folds",
         flush=True,
     )
@@ -183,7 +195,7 @@ def run(stage: str) -> None:
 
 def summary() -> None:
     """Means, seed spread and paired tests over the 54 subjects."""
-    output = RESULTS / "lee2019_runs.csv"
+    output = RUNS
     if not output.exists():
         raise SystemExit("No runs yet.")
     frame = pd.read_csv(output)
@@ -197,7 +209,7 @@ def summary() -> None:
             "seeds": frame.groupby("model").seed.nunique(),
         }
     )
-    print("Lee2019_MI, mean kappa over held-out subjects")
+    print(f"Lee2019_MI ({MONTAGE}), mean kappa over held-out subjects")
     print(table.round(4).to_string())
 
     rows = []
@@ -224,7 +236,7 @@ def summary() -> None:
             rows.extend(batch)
     if rows:
         tests = pd.DataFrame(rows)
-        tests.to_csv(RESULTS / "lee2019_tests.csv", index=False)
+        tests.to_csv(TESTS, index=False)
         print(
             "\nPaired tests over held-out subjects (Holm within family; "
             "p from 20,000 random sign flips when n > 20)"
@@ -235,8 +247,10 @@ def summary() -> None:
 def main() -> None:
     """Run one stage, then summarise."""
     if STAGE != "summary":
-        if STAGE not in PLAN:
-            raise SystemExit("Use: core, controls or summary.")
+        if STAGE not in PLAN or MONTAGE not in MONTAGES:
+            raise SystemExit(
+                "Use: core|controls|summary [all62|motor20], e.g. core motor20."
+            )
         run(STAGE)
     summary()
 
