@@ -24,6 +24,7 @@ Stages (run in order; resumable per model, seed and fold)
 ---------------------------------------------------------
 core      ts_lr, mlp_24, mlp_8, hybrid                 3 seeds
 controls  product_readout (3 seeds), hybrid_no_entangle (1 seed)
+seeds34   seeds 3 and 4 of mlp_24, mlp_8, product_readout, hybrid
 summary   tables and paired tests
 
 Usage (repository root, Drive mounted)
@@ -76,9 +77,18 @@ TESTS = RESULTS / f"lee2019{TAG}_tests.csv"
 N_QUBITS = 8
 N_FOLDS = 6
 SEEDS = (0, 1, 2)
+EXTRA_SEEDS = (3, 4)
 PLAN = {
     "core": [("ts_lr", (0,)), ("mlp_24", SEEDS), ("mlp_8", SEEDS), ("hybrid", SEEDS)],
     "controls": [("product_readout", SEEDS), ("hybrid_no_entangle", (0,))],
+    #  Two further seeds, bringing every trained model to the five seeds of
+    #  the main experiments, so that training reliability can be compared.
+    "seeds34": [
+        ("mlp_24", EXTRA_SEEDS),
+        ("mlp_8", EXTRA_SEEDS),
+        ("product_readout", EXTRA_SEEDS),
+        ("hybrid", EXTRA_SEEDS),
+    ],
 }
 PLANNED = (
     ("hybrid", "hybrid_no_entangle"),
@@ -211,6 +221,9 @@ def summary() -> None:
     )
     print(f"Lee2019_MI ({MONTAGE}), mean kappa over held-out subjects")
     print(table.round(4).to_string())
+    per_seed = frame.groupby(["model", "seed"]).kappa.mean().unstack("seed")
+    print("\nMean kappa per seed (training reliability)")
+    print(per_seed.round(4).to_string())
 
     rows = []
     for family, pairs in (("planned", PLANNED), ("reference", REFERENCE)):
