@@ -34,11 +34,12 @@ The extras are `ml` (scikit-learn, pandas), `eeg` (MNE, pyRiemann, MOABB),
 `quantum` (PennyLane) and `dev` (testing and linting). The base install needs
 only NumPy and SciPy.
 
-All reported results were produced on Google Colab. The package versions of
-that environment are recorded in `requirements-colab.txt`:
+All reported results were produced on Google Colab (Python 3.13). The core
+packages are pinned in `requirements.txt`, and the full Colab package list is
+in `requirements-colab.txt`:
 
 ```bash
-pip install -r requirements-colab.txt && pip install -e . --no-deps
+pip install -r requirements.txt && pip install -e . --no-deps
 ```
 
 On Colab, the first cell of a notebook is:

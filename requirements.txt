@@ -1,0 +1,15 @@
+# Core packages for GeoQ experiments, pinned to the Colab runtime of 2026-12-24.
+# Install with: pip install -r requirements.txt && pip install -e . --no-deps
+
+numpy==2.4.6
+scipy==1.16.3
+scikit-learn==1.6.1
+pandas==2.2.3
+matplotlib==3.10.0
+mne==1.13.2
+moabb==1.7.2
+nemar-py==0.4.0
+pyriemann==0.12
+pennylane==0.45.1
+pennylane_lightning==0.45.0
+PyYAML==6.0.5
