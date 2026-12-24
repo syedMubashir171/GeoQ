@@ -72,11 +72,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.ablations import UnentangledReuploading
 from scripts.hybrid import ReuploadingClassifier
 
-CACHE = "/content/drive/MyDrive/GeoQ_workspace/cache"
+from geoq.workspace import WORKSPACE
+
+CACHE = str(WORKSPACE / "cache")
 RESULTS = Path(
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else "/content/drive/MyDrive/GeoQ_workspace/results/paper2"
+    sys.argv[1] if len(sys.argv) > 1 else str(WORKSPACE / "results" / "paper2")
 )
 RESULTS.mkdir(parents=True, exist_ok=True)
 

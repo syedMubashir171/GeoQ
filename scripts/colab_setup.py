@@ -2,7 +2,7 @@
 
 Usage, as the entire first cell of any notebook::
 
-    !git clone https://github.com/YOUR_USER/GeoQ.git /content/GeoQ 2>/dev/null || \
+    !git clone https://github.com/syedMubashir171/GeoQ.git /content/GeoQ 2>/dev/null || \
         (cd /content/GeoQ && git pull)
     %run /content/GeoQ/scripts/colab_setup.py
 
@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import os
 import platform
 import site
 import subprocess
@@ -39,7 +40,9 @@ from pathlib import Path
 
 #  Default Drive workspace. Overridable via the function argument; never
 #  hardcoded at a call site.
-DEFAULT_WORKSPACE = Path("/content/drive/MyDrive/GeoQ_workspace")
+DEFAULT_WORKSPACE = Path(
+    os.environ.get("GEOQ_WORKSPACE", "/content/drive/MyDrive/GeoQ_workspace")
+)
 
 #  Subdirectories created under the workspace. Results, checkpoints and logs
 #  live in Drive rather than in the cloned repository, because the repository

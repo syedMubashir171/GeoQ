@@ -59,11 +59,10 @@ from sklearn.model_selection import cross_val_score
 from sklearn.svm import SVC
 
 from geoq.models.quantum.kernel import fidelity_kernel
+from geoq.workspace import WORKSPACE
 
 RESULTS = Path(
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else "/content/drive/MyDrive/GeoQ_workspace/results/block5"
+    sys.argv[1] if len(sys.argv) > 1 else str(WORKSPACE / "results" / "block5")
 )
 RESULTS.mkdir(parents=True, exist_ok=True)
 

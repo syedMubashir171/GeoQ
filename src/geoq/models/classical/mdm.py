@@ -178,7 +178,7 @@ class MDM(ClassifierMixin, TransformerMixin, BaseEstimator):
 
     def fit(
         self,
-        X: ArrayLike,  # noqa: N803
+        X: ArrayLike,
         y: ArrayLike,
         sample_weight: ArrayLike | None = None,
     ) -> MDM:
@@ -286,7 +286,7 @@ class MDM(ClassifierMixin, TransformerMixin, BaseEstimator):
             raise ValueError("sample_weight must be non-negative.")
         return weights
 
-    def transform(self, X: ArrayLike) -> FloatArray:  # noqa: N803
+    def transform(self, X: ArrayLike) -> FloatArray:
         """Return the distance from each trial to each class centroid.
 
         Exposing distances rather than only labels lets MDM act as a feature
@@ -317,7 +317,7 @@ class MDM(ClassifierMixin, TransformerMixin, BaseEstimator):
             validate=False,
         )
 
-    def predict(self, X: ArrayLike) -> NDArray[Any]:  # noqa: N803
+    def predict(self, X: ArrayLike) -> NDArray[Any]:
         """Assign each trial to its nearest class centroid.
 
         Args:
@@ -334,7 +334,7 @@ class MDM(ClassifierMixin, TransformerMixin, BaseEstimator):
         check_is_fitted(self, "centroids_")
         return self.classes_[np.argmin(self.transform(X), axis=1)]
 
-    def predict_proba(self, X: ArrayLike) -> FloatArray:  # noqa: N803
+    def predict_proba(self, X: ArrayLike) -> FloatArray:
         """Softmax over negative squared distances.
 
         Matches pyRiemann's convention, so scores are comparable with

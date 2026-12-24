@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "GeoQ: geometry-aware quantum learning on EEG covariance manifolds"
+type: software
+authors:
+  - family-names: "Shah"
+    given-names: "Mubashir Hussain"
+    affiliation: "SRM University AP, Amaravati, India"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/syedMubashir171/GeoQ"
+keywords:
+  - quantum machine learning
+  - riemannian geometry
+  - EEG
+  - brain-computer interface

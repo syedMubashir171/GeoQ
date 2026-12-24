@@ -40,10 +40,10 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from geoq.workspace import WORKSPACE
+
 RESULTS = Path(
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else "/content/drive/MyDrive/GeoQ_workspace/results/paper1"
+    sys.argv[1] if len(sys.argv) > 1 else str(WORKSPACE / "results" / "paper1")
 )
 N_BOOT = 10000
 SEED = 0

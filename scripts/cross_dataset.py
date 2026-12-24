@@ -64,9 +64,10 @@ from geoq.features.tangent_space import TangentSpace
 from geoq.geometry.riemannian import distance_airm
 from geoq.geometry.spd import condition_number
 from geoq.models.classical.mdm import MDM
+from geoq.workspace import WORKSPACE
 
-CACHE = "/content/drive/MyDrive/GeoQ_workspace/cache"
-RESULTS = Path("/content/drive/MyDrive/GeoQ_workspace/results/paper1")
+CACHE = str(WORKSPACE / "cache")
+RESULTS = Path(str(WORKSPACE / "results" / "paper1"))
 
 #  PhysioNet has 109 participants; a leave-one-subject-out sweep over all of
 #  them is not affordable here and adds little, since the quantity of

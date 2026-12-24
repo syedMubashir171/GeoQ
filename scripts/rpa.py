@@ -53,12 +53,11 @@ from geoq.features.covariance import Covariances
 from geoq.features.tangent_space import TangentSpace
 from geoq.geometry.riemannian import distance_airm, frechet_mean
 from geoq.models.classical.mdm import MDM
+from geoq.workspace import WORKSPACE
 
-CACHE = "/content/drive/MyDrive/GeoQ_workspace/cache"
+CACHE = str(WORKSPACE / "cache")
 RESULTS = Path(
-    sys.argv[2]
-    if len(sys.argv) > 2
-    else "/content/drive/MyDrive/GeoQ_workspace/results/paper1"
+    sys.argv[2] if len(sys.argv) > 2 else str(WORKSPACE / "results" / "paper1")
 )
 
 BANDS = [

@@ -35,12 +35,11 @@ from geoq.evaluation.protocol import evaluate
 from geoq.evaluation.splitters import LeaveOneSubjectOut
 from geoq.features.covariance import Covariances
 from geoq.features.tangent_space import TangentSpace
+from geoq.workspace import WORKSPACE
 
-CACHE = "/content/drive/MyDrive/GeoQ_workspace/cache"
+CACHE = str(WORKSPACE / "cache")
 RESULTS = Path(
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else "/content/drive/MyDrive/GeoQ_workspace/results/block5"
+    sys.argv[1] if len(sys.argv) > 1 else str(WORKSPACE / "results" / "block5")
 )
 RESULTS.mkdir(parents=True, exist_ok=True)
 

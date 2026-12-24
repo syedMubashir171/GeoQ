@@ -183,8 +183,8 @@ def _build_circuit(n_qubits: int, feature_map: str, reps: int):
 
 
 def fidelity_kernel(
-    X: ArrayLike,  # noqa: N803
-    Y: ArrayLike | None = None,  # noqa: N803
+    X: ArrayLike,
+    Y: ArrayLike | None = None,
     *,
     feature_map: str = "zz",
     reps: int = 1,
@@ -313,8 +313,8 @@ class QuantumKernel:
 
     def __call__(
         self,
-        X: ArrayLike,  # noqa: N803
-        Y: ArrayLike | None = None,  # noqa: N803
+        X: ArrayLike,
+        Y: ArrayLike | None = None,
     ) -> NDArray[np.float64]:
         """Compute the kernel matrix."""
         self.n_calls_ += 1
